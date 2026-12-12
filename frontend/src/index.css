@@ -1,0 +1,28 @@
+@import "tailwindcss";
+
+@theme {
+  /* CheeseBox palette: pink, cream, plum, butter yellow */
+  --color-brand-50: #fff6ea;
+  --color-brand-100: #fde4ec;
+  --color-brand-500: #ee8aa4;
+  --color-brand-600: #d95f80;
+  --color-brand-700: #b2415f;
+  --color-brand-900: #4a1d3f;
+  --color-butter: #fed78c;
+  --color-butter-dark: #f6c566;
+
+  /* Plum-tinted greys, so every existing text-slate-* class matches the design */
+  --color-slate-50: #fff9f1;
+  --color-slate-100: #faeef3;
+  --color-slate-200: #f0dde7;
+  --color-slate-300: #dcbccf;
+  --color-slate-400: #b99aae;
+  --color-slate-500: #94748c;
+  --color-slate-600: #77566f;
+  --color-slate-700: #5b3956;
+  --color-slate-900: #3f1a38;
+}
+
+html {
+  scroll-behavior: smooth;
+}
