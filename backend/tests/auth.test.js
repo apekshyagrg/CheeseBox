@@ -18,7 +18,6 @@ async function call(method, path, { body, cookie } = {}) {
   const text = await res.text();
   let data;
   try { data = JSON.parse(text); } catch { data = text; }
-  // "token=abc; Path=/; HttpOnly" -> "token=abc"
   const setCookie = res.headers.getSetCookie?.()[0];
   return { status: res.status, data, setCookie, cookie: setCookie?.split(";")[0] };
 }

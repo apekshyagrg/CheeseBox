@@ -18,7 +18,6 @@ pool.on("error", (err) => {
   console.error("Unexpected database error", err);
 });
 
-// Creates the database (e.g. "cheesebox") the first time the server starts.
 export async function ensureDatabase() {
   if (!/^[A-Za-z0-9_]+$/.test(DB_NAME ?? "")) {
     throw new Error("DB_NAME must contain only letters, numbers, and underscores");

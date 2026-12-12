@@ -15,7 +15,6 @@ export async function createUsersTable() {
       last_login_at TIMESTAMP
     )
   `);
-  // Usernames and emails are unique regardless of upper/lower case
   await pool.query(
     "CREATE UNIQUE INDEX IF NOT EXISTS users_username_lower_idx ON users (LOWER(username))",
   );
@@ -42,7 +41,7 @@ export async function findByUsername(username) {
   return result.rows[0];
 }
 
-// Login accepts either the email or the username
+
 export async function findByIdentifier(identifier) {
   const result = await pool.query(
     `SELECT * FROM users

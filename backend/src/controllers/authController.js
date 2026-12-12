@@ -16,8 +16,6 @@ import {
   touchLastLogin,
 } from "../models/userModel.js";
 
-// Compared against when the user does not exist, so "unknown user" and
-// "wrong password" take the same time (stops people guessing which emails exist).
 const DUMMY_HASH = bcrypt.hashSync("cheesebox-dummy-password", 10);
 
 export async function register(req, res) {
@@ -82,6 +80,12 @@ export async function logout(req, res) {
 }
 
 export async function me(req, res) {
-  const user = await findById(req.user.user_id);
+  const user = await findById(req.userId);
+  if (!user) {
+    throw new AppError("Account no longer exists", 401);
+  }
+  if (user.status === "blocked") {
+    throw new AppError("Your account has been blocked", 403);
+  }
   res.json({ user });
 }
