@@ -7,7 +7,6 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  // On first load, ask the backend "who am I?" using the cookie.
   useEffect(() => {
     authApi
       .me()
@@ -17,7 +16,9 @@ export function AuthProvider({ children }) {
   }, []);
 
   async function login(form) {
-    const data = await authApi.login(form);
+    await authApi.login(form);
+    // login response has no created_at, so ask /me for the full profile
+    const data = await authApi.me();
     setUser(data.user);
     return data.user;
   }
