@@ -43,9 +43,9 @@ export default function Navbar() {
         <div className="hidden items-center gap-3 md:flex">
           {user ? (
             <>
-              <span className="px-2 font-semibold text-slate-700">
+              <Button as={Link} to="/dashboard" variant="ghost">
                 {user.username}
-              </span>
+              </Button>
               <Button variant="outline" onClick={handleLogout}>
                 Log out
               </Button>
@@ -88,9 +88,14 @@ export default function Navbar() {
             <div className="mt-2 flex flex-col gap-2">
               {user ? (
                 <>
-                  <span className="px-3 py-2 font-semibold text-slate-700">
+                  <Button
+                    as={Link}
+                    to="/dashboard"
+                    variant="ghost"
+                    onClick={() => setOpen(false)}
+                  >
                     {user.username}
-                  </span>
+                  </Button>
                   <Button variant="outline" onClick={handleLogout}>
                     Log out
                   </Button>
