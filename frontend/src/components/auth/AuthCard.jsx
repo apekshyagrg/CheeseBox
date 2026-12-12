@@ -1,6 +1,5 @@
 import { Link } from "react-router-dom";
 
-// Split screen: pink picture panel on the left, cream form panel on the right.
 export default function AuthCard({
   title,
   subtitle,
@@ -15,7 +14,6 @@ export default function AuthCard({
           <img src="/logo.png" alt="CheeseBox" className="h-20 w-auto" />
         </Link>
 
-        {/* The picture fades out at its edges so it blends into the pink panel */}
         <img
           src="/booth.png"
           alt="A photobooth printing a strip of four photos"

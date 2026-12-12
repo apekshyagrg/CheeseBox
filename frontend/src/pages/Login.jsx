@@ -16,7 +16,6 @@ export default function Login() {
   const { login } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  // Shown after a successful registration (see Register.jsx)
   const justRegistered = location.state?.registered;
 
   function handleChange(e) {
@@ -33,7 +32,7 @@ export default function Login() {
     setSubmitting(true);
     try {
       await login({ identifier: form.identifier.trim(), password: form.password });
-      navigate("/");
+      navigate("/dashboard");
     } catch (err) {
       setServerError(err.message);
     } finally {
