@@ -1,18 +1,8 @@
+import { useEffect } from "react";
 import Container from "../components/layout/Container";
 import Card from "../components/ui/Card";
-import { useAuth } from "../context/AuthContext";
-
-function formatDateTime(value) {
-  if (!value) return "Not available";
-  const date = new Date(value);
-  return date.toLocaleString("en-US", {
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-    hour: "numeric",
-    minute: "2-digit",
-  });
-}
+import { useAuth } from "../hooks/useAuth";
+import { formatDateTime } from "../utils/format";
 
 function Row({ label, children }) {
   return (
@@ -26,7 +16,15 @@ function Row({ label, children }) {
 }
 
 export default function Dashboard() {
-  const { user } = useAuth();
+  const { user, refreshUser } = useAuth();
+
+  // Always show what is stored in the database right now
+  useEffect(() => {
+    refreshUser();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  if (!user) return null;
 
   return (
     <div className="min-h-[70vh] bg-brand-50/60">
