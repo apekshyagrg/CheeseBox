@@ -26,7 +26,25 @@ export async function api(path, { method = "GET", body } = {}) {
 
 export const authApi = {
   register: (form) => api("/api/auth/register", { method: "POST", body: form }),
+  // form: { identifier, password }. One login for users and admins.
   login: (form) => api("/api/auth/login", { method: "POST", body: form }),
   logout: () => api("/api/auth/logout", { method: "POST" }),
   me: () => api("/api/auth/me"),
+};
+
+function toQuery(params) {
+  const clean = Object.entries(params).filter(([, v]) => v !== "" && v != null);
+  return new URLSearchParams(clean).toString();
+}
+
+// Admin-only endpoints. The backend rejects anyone who is not an admin.
+export const adminApi = {
+  stats: () => api("/api/admin/stats"),
+  listUsers: (params = {}) => api(`/api/admin/users?${toQuery(params)}`),
+  getUser: (id) => api(`/api/admin/users/${id}`),
+  createUser: (form) => api("/api/admin/users", { method: "POST", body: form }),
+  updateUser: (id, form) => api(`/api/admin/users/${id}`, { method: "PUT", body: form }),
+  updateRole: (id, role) =>
+    api(`/api/admin/users/${id}/role`, { method: "PATCH", body: { role } }),
+  deleteUser: (id) => api(`/api/admin/users/${id}`, { method: "DELETE" }),
 };
