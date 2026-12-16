@@ -1,22 +1,23 @@
 import { useState } from "react";
-import { Link, useNavigate, useLocation } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import AuthCard from "../components/auth/AuthCard";
 import Input from "../components/ui/Input";
 import PasswordInput from "../components/ui/PasswordInput";
 import Button from "../components/ui/Button";
 import Alert from "../components/ui/Alert";
 import { validateLogin } from "../utils/validators";
-import { useAuth } from "../context/AuthContext";
+import { useAuth } from "../hooks/useAuth";
 
+// One login for everyone. After a successful login, GuestRoute sends the person
+// to their own dashboard based on the role stored in the database.
 export default function Login() {
+  const { login } = useAuth();
+  const location = useLocation();
+
   const [form, setForm] = useState({ identifier: "", password: "" });
   const [errors, setErrors] = useState({});
   const [serverError, setServerError] = useState("");
   const [submitting, setSubmitting] = useState(false);
-  const { login } = useAuth();
-  const navigate = useNavigate();
-  const location = useLocation();
-  const justRegistered = location.state?.registered;
 
   function handleChange(e) {
     setForm({ ...form, [e.target.name]: e.target.value });
@@ -32,12 +33,11 @@ export default function Login() {
     setSubmitting(true);
     try {
       await login({ identifier: form.identifier.trim(), password: form.password });
-      navigate("/dashboard");
     } catch (err) {
       setServerError(err.message);
-    } finally {
       setSubmitting(false);
     }
+    // On success this page is replaced by the dashboard, so nothing else to do
   }
 
   return (
@@ -55,7 +55,7 @@ export default function Login() {
       }
     >
       <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
-        {justRegistered && (
+        {location.state?.registered && (
           <Alert type="success">Account created. You can sign in now.</Alert>
         )}
         <Alert>{serverError}</Alert>
