@@ -12,7 +12,6 @@ import {
   findByEmail,
   findByUsername,
   findByIdentifier,
-  findById,
   touchLastLogin,
 } from "../models/userModel.js";
 
@@ -21,7 +20,9 @@ const DUMMY_HASH = bcrypt.hashSync("cheesebox-dummy-password", 10);
 export async function register(req, res) {
   const error = validateRegister(req.body);
   if (error) {
-    throw new AppError(error, 400);
+    // Trying to send a role (for example "admin") is a permission problem
+    const status = error.startsWith("Role cannot") ? 403 : 400;
+    throw new AppError(error, status);
   }
 
   const username = req.body.username.trim();
@@ -35,7 +36,8 @@ export async function register(req, res) {
   }
 
   const passwordHash = await bcrypt.hash(req.body.password, 10);
-  const user = await createUser(username, email, passwordHash);
+  // Role is fixed to "user" here. It is never read from the request.
+  const user = await createUser(username, email, passwordHash, "user");
   res.status(201).json({ message: "Registered successfully", user });
 }
 
@@ -60,6 +62,8 @@ export async function login(req, res) {
     throw new AppError("Your account has been blocked", 403);
   }
 
+  // One login for everyone. The role comes from the database and is sent back
+  // so the app can open the right dashboard and menu.
   await touchLastLogin(user.user_id);
   const token = signToken(user.user_id);
   res.cookie(COOKIE_NAME, token, cookieOptions);
@@ -79,13 +83,7 @@ export async function logout(req, res) {
   res.json({ message: "Logged out" });
 }
 
+// `protect` already loaded the current user from the database.
 export async function me(req, res) {
-  const user = await findById(req.userId);
-  if (!user) {
-    throw new AppError("Account no longer exists", 401);
-  }
-  if (user.status === "blocked") {
-    throw new AppError("Your account has been blocked", 403);
-  }
-  res.json({ user });
+  res.json({ user: req.user });
 }

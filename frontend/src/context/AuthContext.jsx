@@ -15,9 +15,10 @@ export function AuthProvider({ children }) {
       .finally(() => setLoading(false));
   }, []);
 
+  // `form` is { identifier, password, loginAs }. The role we trust is the one
+  // the database returns from /me, not the tab the person clicked.
   async function login(form) {
     await authApi.login(form);
-    // login response has no created_at, so ask /me for the full profile
     const data = await authApi.me();
     setUser(data.user);
     return data.user;
@@ -31,8 +32,21 @@ export function AuthProvider({ children }) {
     }
   }
 
+  // Re-read the account from the database. If the session is gone (logged out,
+  // blocked or deleted) the user becomes null and protected pages redirect.
+  async function refreshUser() {
+    try {
+      const data = await authApi.me();
+      setUser(data.user);
+      return data.user;
+    } catch {
+      setUser(null);
+      return null;
+    }
+  }
+
   return (
-    <AuthContext.Provider value={{ user, loading, login, logout }}>
+    <AuthContext.Provider value={{ user, loading, login, logout, refreshUser }}>
       {children}
     </AuthContext.Provider>
   );

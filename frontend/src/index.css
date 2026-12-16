@@ -26,3 +26,11 @@
 html {
   scroll-behavior: smooth;
 }
+
+/* Admin dashboard palette (from the admin design mockup) */
+@theme {
+  --color-peach: #fdebc9;
+  --color-bar: #e8a9d2;
+  --color-bar-hot: #e5708f;
+  --color-sage: #7fa88c;
+}

@@ -2,7 +2,8 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import Container from "./Container";
 import Button from "../ui/Button";
-import { useAuth } from "../../context/AuthContext";
+import { useAuth } from "../../hooks/useAuth";
+import { homePathFor } from "../../utils/roles";
 
 const links = [
   { label: "Features", href: "/#features" },
@@ -43,7 +44,7 @@ export default function Navbar() {
         <div className="hidden items-center gap-3 md:flex">
           {user ? (
             <>
-              <Button as={Link} to="/dashboard" variant="ghost">
+              <Button as={Link} to={homePathFor(user.role)} variant="ghost">
                 {user.username}
               </Button>
               <Button variant="outline" onClick={handleLogout}>
@@ -90,7 +91,7 @@ export default function Navbar() {
                 <>
                   <Button
                     as={Link}
-                    to="/dashboard"
+                    to={homePathFor(user.role)}
                     variant="ghost"
                     onClick={() => setOpen(false)}
                   >
