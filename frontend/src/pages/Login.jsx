@@ -82,9 +82,6 @@ export default function Login() {
         <Button type="submit" className="w-full" disabled={submitting}>
           {submitting ? "Signing in..." : "Sign in"}
         </Button>
-        <Button as={Link} to="/" variant="secondary" className="w-full">
-          Continue as guest
-        </Button>
       </form>
     </AuthCard>
   );

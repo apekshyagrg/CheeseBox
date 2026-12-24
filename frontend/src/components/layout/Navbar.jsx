@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, NavLink, useNavigate } from "react-router-dom";
 import Container from "./Container";
 import Button from "../ui/Button";
 import { useAuth } from "../../hooks/useAuth";
@@ -10,6 +10,17 @@ const links = [
   { label: "How it works", href: "/#how-it-works" },
   { label: "Contact", href: "/#contact" },
 ];
+
+// Links shown once someone is logged in. "My profile" depends on the role.
+const memberLinks = (role) => [
+  { label: "Booth", to: "/booth" },
+  { label: "My profile", to: homePathFor(role) },
+  { label: "Community", to: "/community" },
+  { label: "Events", to: "/events" },
+];
+
+const memberLinkClass = ({ isActive }) =>
+  `text-brand-900 underline-offset-4 hover:text-brand-700 ${isActive ? "underline" : ""}`;
 
 export default function Navbar() {
   const [open, setOpen] = useState(false);
@@ -23,34 +34,37 @@ export default function Navbar() {
   }
 
   return (
-    <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/90 backdrop-blur">
+    <header className={`sticky top-0 z-20 border-b border-slate-200 backdrop-blur ${user ? "bg-brand-50/90" : "bg-white/90"}`}>
       <Container className="flex h-16 items-center justify-between">
         <Link to="/" aria-label="CheeseBox home">
           <img src="/logo.png" alt="CheeseBox" className="h-10 w-auto" />
         </Link>
 
-        <nav className="hidden items-center gap-6 md:flex">
-          {links.map((link) => (
-            <a
-              key={link.href}
-              href={link.href}
-              className="text-slate-600 hover:text-brand-700"
-            >
-              {link.label}
-            </a>
-          ))}
+        <nav
+          className={`hidden items-center md:flex ${user ? "ml-auto mr-8 gap-8 lg:gap-12" : "gap-6"}`}
+        >
+          {user
+            ? memberLinks(user.role).map((link) => (
+                <NavLink key={link.label} to={link.to} className={memberLinkClass}>
+                  {link.label}
+                </NavLink>
+              ))
+            : links.map((link) => (
+                <a
+                  key={link.href}
+                  href={link.href}
+                  className="text-slate-600 hover:text-brand-700"
+                >
+                  {link.label}
+                </a>
+              ))}
         </nav>
 
         <div className="hidden items-center gap-3 md:flex">
           {user ? (
-            <>
-              <Button as={Link} to={homePathFor(user.role)} variant="ghost">
-                {user.username}
-              </Button>
-              <Button variant="outline" onClick={handleLogout}>
-                Log out
-              </Button>
-            </>
+            <Button variant="outline" onClick={handleLogout}>
+              Log out
+            </Button>
           ) : (
             <>
               <Button as={Link} to="/login" variant="ghost">
@@ -76,31 +90,32 @@ export default function Navbar() {
       {open && (
         <div className="border-t border-slate-200 bg-white md:hidden">
           <Container className="flex flex-col gap-1 py-3">
-            {links.map((link) => (
-              <a
-                key={link.href}
-                href={link.href}
-                onClick={() => setOpen(false)}
-                className="rounded-lg px-3 py-3 text-base text-slate-700 hover:bg-slate-100"
-              >
-                {link.label}
-              </a>
-            ))}
+            {user
+              ? memberLinks(user.role).map((link) => (
+                  <NavLink
+                    key={link.label}
+                    to={link.to}
+                    onClick={() => setOpen(false)}
+                    className={(state) => `rounded-lg px-3 py-3 text-base ${memberLinkClass(state)}`}
+                  >
+                    {link.label}
+                  </NavLink>
+                ))
+              : links.map((link) => (
+                  <a
+                    key={link.href}
+                    href={link.href}
+                    onClick={() => setOpen(false)}
+                    className="rounded-lg px-3 py-3 text-base text-slate-700 hover:bg-slate-100"
+                  >
+                    {link.label}
+                  </a>
+                ))}
             <div className="mt-2 flex flex-col gap-2">
               {user ? (
-                <>
-                  <Button
-                    as={Link}
-                    to={homePathFor(user.role)}
-                    variant="ghost"
-                    onClick={() => setOpen(false)}
-                  >
-                    {user.username}
-                  </Button>
-                  <Button variant="outline" onClick={handleLogout}>
-                    Log out
-                  </Button>
-                </>
+                <Button variant="outline" onClick={handleLogout}>
+                  Log out
+                </Button>
               ) : (
                 <>
                   <Button
