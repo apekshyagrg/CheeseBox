@@ -1,3 +1,5 @@
+import Avatar from "../components/ui/Avatar";
+import AvatarUploader from "../components/profile/AvatarUploader";
 import { useEffect } from "react";
 import Container from "../components/layout/Container";
 import Card from "../components/ui/Card";
@@ -29,13 +31,11 @@ export default function Dashboard() {
   return (
     <div className="min-h-[70vh] bg-brand-50/60">
       <Container className="py-12 sm:py-16">
+        <div className="mb-8">
+          <AvatarUploader />
+        </div>
         <div className="flex items-center gap-4">
-          <span
-            aria-hidden="true"
-            className="flex h-14 w-14 items-center justify-center rounded-full bg-brand-600 text-2xl font-extrabold text-white"
-          >
-            {user.username.charAt(0).toUpperCase()}
-          </span>
+          <Avatar user={user} />
           <div>
             <h1 className="text-3xl font-extrabold text-brand-900">
               Hi, {user.username}
