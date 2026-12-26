@@ -11,6 +11,8 @@ import Dashboard from "./pages/Dashboard";
 import AdminDashboard from "./pages/AdminDashboard";
 import AdminUsers from "./pages/AdminUsers";
 import TermsAndConditions from "./pages/TermsAndConditions";
+import Events from "./pages/Events";
+import Community from "./pages/Community";
 import NotFound from "./pages/NotFound";
 
 export default function App() {
@@ -28,6 +30,7 @@ export default function App() {
           <Route element={<AdminLayout />}>
             <Route path="/admin" element={<AdminDashboard />} />
             <Route path="/admin/users" element={<AdminUsers />} />
+            <Route path="/admin/events" element={<Events />} />
           </Route>
         </Route>
       </Route>
@@ -38,6 +41,8 @@ export default function App() {
         {/* Any logged-in account can open its own dashboard */}
         <Route element={<ProtectedRoute />}>
           <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/community" element={<Community />} />
+          <Route path="/events" element={<Events />} />
         </Route>
         <Route path="*" element={<NotFound />} />
       </Route>
