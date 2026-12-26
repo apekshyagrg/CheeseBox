@@ -1,3 +1,4 @@
+import AvatarUploader from "../components/profile/AvatarUploader";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import AdminCard from "../components/admin/AdminCard";
@@ -39,6 +40,7 @@ export default function AdminDashboard() {
 
   return (
     <div className="flex flex-col gap-4">
+      <AvatarUploader />
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard
           label="Total users"
