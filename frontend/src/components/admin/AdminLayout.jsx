@@ -5,6 +5,7 @@ import { useAuth } from "../../hooks/useAuth";
 const navLinks = [
   { to: "/admin", label: "Dashboard", end: true },
   { to: "/admin/users", label: "Users" },
+  { to: "/admin/events", label: "Events" },
 ];
 
 // Header + page frame for the admin area, matching the admin mockup.
