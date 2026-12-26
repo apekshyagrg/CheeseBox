@@ -30,6 +30,8 @@ export async function createUsersTable() {
     END $$;
   `);
 
+  await pool.query("ALTER TABLE users ADD COLUMN IF NOT EXISTS avatar_url TEXT");
+
   await pool.query(
     "CREATE UNIQUE INDEX IF NOT EXISTS users_username_lower_idx ON users (LOWER(username))",
   );
@@ -40,7 +42,7 @@ export async function createUsersTable() {
 
 // Never includes password_hash.
 const PUBLIC_COLUMNS =
-  "user_id, username, email, role, status, created_at, last_login_at";
+  "user_id, username, email, role, status, created_at, last_login_at, avatar_url";
 
 export async function findByEmail(email) {
   const result = await pool.query(
@@ -124,7 +126,7 @@ export async function listUsers({ search, role, status, page = 1, limit = 10 }) 
   return { users: rows.rows, total: count.rows[0].total };
 }
 
-const UPDATABLE = ["username", "email", "role", "status", "password_hash"];
+const UPDATABLE = ["username", "email", "role", "status", "password_hash", "avatar_url"];
 
 // `fields` only contains the columns that should change.
 export async function updateUserById(id, fields) {
