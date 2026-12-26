@@ -1,3 +1,3 @@
 export function notFound(req, res) {
-  res.status(404).json({ message: "Route not found" });
+  res.status(404).json({ message: "404 Not Found: route does not exist" });
 }
