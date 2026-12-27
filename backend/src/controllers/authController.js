@@ -1,4 +1,5 @@
 import bcrypt from "bcryptjs";
+import { fileUrl } from "../middleware/upload.js";
 import { AppError } from "../utils/AppError.js";
 import { validateRegister, validateLogin } from "../utils/validator.js";
 import {
@@ -13,6 +14,7 @@ import {
   findByUsername,
   findByIdentifier,
   touchLastLogin,
+  updateUserById,
 } from "../models/userModel.js";
 
 const DUMMY_HASH = bcrypt.hashSync("cheesebox-dummy-password", 10);
@@ -24,6 +26,8 @@ export async function register(req, res) {
     const status = error.startsWith("Role cannot") ? 403 : 400;
     throw new AppError(error, status);
   }
+
+  if (!req.file) throw new AppError("Profile picture is required", 400);
 
   const username = req.body.username.trim();
   const email = req.body.email.trim().toLowerCase();
@@ -38,7 +42,8 @@ export async function register(req, res) {
   const passwordHash = await bcrypt.hash(req.body.password, 10);
   // Role is fixed to "user" here. It is never read from the request.
   const user = await createUser(username, email, passwordHash, "user");
-  res.status(201).json({ message: "Registered successfully", user });
+  await updateUserById(user.user_id, { avatar_url: fileUrl(req.file) });
+  res.status(201).json({ message: "Account created successfully", user });
 }
 
 export async function login(req, res) {
@@ -85,5 +90,5 @@ export async function logout(req, res) {
 
 // `protect` already loaded the current user from the database.
 export async function me(req, res) {
-  res.json({ user: req.user });
+  res.json({ message: "Account details retrieved", user: req.user });
 }

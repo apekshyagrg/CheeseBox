@@ -16,6 +16,7 @@ export default function Register() {
     confirmPassword: "",
     acceptTerms: false,
   });
+  const [avatar, setAvatar] = useState(null);
   const [errors, setErrors] = useState({});
   const [serverError, setServerError] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -33,17 +34,19 @@ export default function Register() {
     if (!form.acceptTerms) {
       nextErrors.acceptTerms = "You must accept the Terms and Conditions to continue.";
     }
+    if (!avatar) nextErrors.avatar = "Profile picture is required.";
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) return;
 
     setSubmitting(true);
     try {
-      await authApi.register({
-        username: form.username.trim(),
-        email: form.email.trim(),
-        password: form.password,
-        confirm_password: form.confirmPassword, // backend field name
-      });
+      const data = new FormData();
+      data.append("username", form.username.trim());
+      data.append("email", form.email.trim());
+      data.append("password", form.password);
+      data.append("confirm_password", form.confirmPassword);
+      data.append("avatar", avatar);
+      await authApi.register(data);
       navigate("/login", { state: { registered: true } });
     } catch (err) {
       setServerError(err.message);
@@ -68,6 +71,14 @@ export default function Register() {
     >
       <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
         <Alert>{serverError}</Alert>
+        <Input
+          id="avatar"
+          type="file"
+          label="Profile picture"
+          accept="image/png,image/jpeg,image/webp"
+          onChange={(e) => setAvatar(e.target.files[0] ?? null)}
+          error={errors.avatar}
+        />
         <Input
           id="username"
           name="username"

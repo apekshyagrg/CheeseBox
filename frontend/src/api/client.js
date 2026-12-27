@@ -4,12 +4,13 @@ const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8000";
 
 export async function api(path, { method = "GET", body } = {}) {
   let res;
+  const isForm = body instanceof FormData;
   try {
     res = await fetch(`${API_URL}${path}`, {
       method,
       credentials: "include",
-      headers: body ? { "Content-Type": "application/json" } : undefined,
-      body: body ? JSON.stringify(body) : undefined,
+      headers: body && !isForm ? { "Content-Type": "application/json" } : undefined,
+      body: isForm ? body : body ? JSON.stringify(body) : undefined,
     });
   } catch {
     throw new Error("Cannot reach the server. Is the backend running?");
@@ -47,4 +48,24 @@ export const adminApi = {
   updateRole: (id, role) =>
     api(`/api/admin/users/${id}/role`, { method: "PATCH", body: { role } }),
   deleteUser: (id) => api(`/api/admin/users/${id}`, { method: "DELETE" }),
+};
+
+export const fileUrl = (path) => `${API_URL}${path}`;
+
+export const postApi = {
+  list: () => api("/api/posts"),
+  create: (formData) => api("/api/posts", { method: "POST", body: formData }),
+  update: (id, caption) => api(`/api/posts/${id}`, { method: "PUT", body: { caption } }),
+  remove: (id) => api(`/api/posts/${id}`, { method: "DELETE" }),
+};
+
+export const profileApi = {
+  upload: (formData) => api("/api/profile/avatar", { method: "PUT", body: formData }),
+  remove: () => api("/api/profile/avatar", { method: "DELETE" }),
+};
+
+export const eventApi = {
+  list: () => api("/api/events"),
+  save: (id, formData) => api(id ? `/api/events/${id}` : "/api/events", { method: id ? "PUT" : "POST", body: formData }),
+  remove: (id) => api(`/api/events/${id}`, { method: "DELETE" }),
 };

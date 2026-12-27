@@ -68,7 +68,7 @@ async function assertUnique({ email, username }, ownId = null) {
 /* READ */
 
 export async function getStats(req, res) {
-  res.json({ stats: await getUserStats() });
+  res.json({ message: "Dashboard statistics retrieved", stats: await getUserStats() });
 }
 
 export async function getUsers(req, res) {
@@ -80,7 +80,7 @@ export async function getUsers(req, res) {
 
   const { users, total } = await listUsers({ search, role, status, page, limit });
   res.json({
-    users: users.map(withFlag),
+    message: "Users retrieved", users: users.map(withFlag),
     total,
     page,
     limit,
@@ -89,7 +89,7 @@ export async function getUsers(req, res) {
 }
 
 export async function getUser(req, res) {
-  res.json({ user: withFlag(await getExistingUser(req.params.id)) });
+  res.json({ message: "User retrieved", user: withFlag(await getExistingUser(req.params.id)) });
 }
 
 /* CREATE */
